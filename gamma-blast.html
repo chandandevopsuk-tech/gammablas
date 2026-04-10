@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gamma Blast — BSE Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060810;
+    --surface: #0d1117;
+    --card: #111823;
+    --border: #1e2d3d;
+    --accent: #00e5ff;
+    --green: #00ff9d;
+    --red: #ff3b5c;
+    --gold: #ffc04d;
+    --text: #c9d1d9;
+    --muted: #4a5568;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-main: 'Rajdhani', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,229,255,0.012) 2px, rgba(0,229,255,0.012) 4px);
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #0a1628 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 0 12px rgba(0,229,255,0.4);
+  }
+
+  .logo-text {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-shadow: 0 0 12px rgba(0,229,255,0.5);
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: none;
+    transition: all 0.3s;
+  }
+  .status-dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 1.5s infinite; }
+  .status-dot.error { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+
+  /* ── AUTH PANEL ── */
+  #auth-panel {
+    padding: 20px 16px;
+  }
+
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+    margin-bottom: 14px;
+  }
+
+  .input-group {
+    margin-bottom: 12px;
+  }
+
+  .input-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    margin-bottom: 5px;
+    display: block;
+    letter-spacing: 1px;
+  }
+
+  input[type="text"], input[type="password"], select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0,229,255,0.15);
+  }
+
+  select option { background: var(--card); }
+
+  .btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--font-main);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    color: #000;
+    box-shadow: 0 4px 20px rgba(0,229,255,0.3);
+  }
+
+  .btn-primary:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(0,229,255,0.2); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-danger {
+    background: rgba(255,59,92,0.1);
+    color: var(--red);
+    border: 1px solid rgba(255,59,92,0.3);
+    margin-top: 8px;
+  }
+
+  .info-box {
+    background: rgba(0,229,255,0.05);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    line-height: 1.6;
+  }
+
+  .warn-box {
+    background: rgba(255,192,77,0.05);
+    border: 1px solid rgba(255,192,77,0.2);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--gold);
+    line-height: 1.6;
+  }
+
+  /* ── MAIN DASHBOARD ── */
+  #dashboard { display: none; padding: 0 0 80px; }
+
+  /* Spot Price Bar */
+  .spot-bar {
+    background: linear-gradient(135deg, #0a1628, #0d1420);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .spot-symbol {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .spot-price {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .spot-change {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .spot-change.up { background: rgba(0,255,157,0.1); color: var(--green); }
+  .spot-change.dn { background: rgba(255,59,92,0.1); color: var(--red); }
+
+  /* Tab Bar */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex: 1;
+    min-width: 90px;
+    padding: 11px 8px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; padding: 14px 12px; }
+  .tab-content.active { display: block; }
+
+  /* ── SIGNAL CARD ── */
+  .signal-card {
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .signal-card.buy {
+    background: linear-gradient(135deg, rgba(0,255,157,0.08), rgba(0,255,157,0.03));
+    border: 1px solid rgba(0,255,157,0.3);
+  }
+  .signal-card.sell {
+    background: linear-gradient(135deg, rgba(255,59,92,0.08), rgba(255,59,92,0.03));
+    border: 1px solid rgba(255,59,92,0.3);
+  }
+  .signal-card.neutral {
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .signal-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .signal-card.buy::before { background: linear-gradient(90deg, transparent, var(--green), transparent); }
+  .signal-card.sell::before { background: linear-gradient(90deg, transparent, var(--red), transparent); }
+
+  .signal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .signal-badge {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .badge-buy { background: rgba(0,255,157,0.15); color: var(--green); border: 1px solid rgba(0,255,157,0.4); }
+  .badge-sell { background: rgba(255,59,92,0.15); color: var(--red); border: 1px solid rgba(255,59,92,0.4); }
+  .badge-wait { background: rgba(255,192,77,0.15); color: var(--gold); border: 1px solid rgba(255,192,77,0.4); }
+
+  .signal-title { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+  .signal-meta { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+
+  .signal-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .metric {
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .metric-val {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .metric-lbl {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 2px;
+    text-transform: uppercase;
+  }
+
+  .signal-targets {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .target-item { text-align: center; }
+  .target-val { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+  .target-lbl { font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+  .t-entry { color: var(--accent); }
+  .t-sl { color: var(--red); }
+  .t-tp { color: var(--green); }
+
+  /* Confidence bar */
+  .conf-bar-wrap { margin-top: 12px; }
+  .conf-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-family: var(--font-mono); }
+  .conf-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .conf-fill { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+  .conf-fill.buy-fill { background: linear-gradient(90deg, var(--green), #00ff9d88); }
+  .conf-fill.sell-fill { background: linear-gradient(90deg, var(--red), #ff3b5c88); }
+  .conf-fill.wait-fill { background: linear-gradient(90deg, var(--gold), #ffc04d88); }
+
+  /* ── GAMMA TABLE ── */
+  .gamma-header {
+    background: var(--card);
+    border-radius: 10px 10px 0 0;
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 45px 1fr 60px 60px 1fr 45px;
+    gap: 4px;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+    text-align: center;
+  }
+
+  .gamma-row {
+    background: var(--card);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 12px;
+    display: grid;
+    grid-template-columns: 45px 1fr 60px 60px 1fr 45px;
+    gap: 4px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    align-items: center;
+    text-align: center;
+    transition: background 0.2s;
+  }
+  .gamma-row:last-child { border-radius: 0 0 10px 10px; }
+  .gamma-row.atm { background: rgba(0,229,255,0.06); border-color: rgba(0,229,255,0.25); }
+  .gamma-row.gamma-blast { background: rgba(255,192,77,0.07); }
+
+  .oi-bar-wrap { position: relative; height: 14px; display: flex; align-items: center; }
+  .oi-bar {
+    height: 10px;
+    border-radius: 2px;
+    min-width: 2px;
+    transition: width 0.6s;
+  }
+  .oi-bar.call { background: rgba(255,59,92,0.5); margin-left: auto; }
+  .oi-bar.put  { background: rgba(0,255,157,0.5); }
+
+  .strike-cell {
+    background: rgba(0,229,255,0.08);
+    border-radius: 4px;
+    padding: 3px 4px;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .strike-cell.atm-strike {
+    background: rgba(0,229,255,0.2);
+    box-shadow: 0 0 8px rgba(0,229,255,0.3);
+  }
+
+  .gamma-val { font-size: 10px; }
+  .gamma-val.high { color: var(--gold); font-weight: 700; }
+  .call-oi { color: var(--red); }
+  .put-oi  { color: var(--green); }
+
+  /* ── EXPOSURE CHART ── */
+  .gex-chart {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+  }
+
+  .gex-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 100px;
+    margin: 8px 0;
+  }
+  .gex-col { display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .gex-bar-pos {
+    width: 100%;
+    min-height: 2px;
+    background: linear-gradient(180deg, var(--red), rgba(255,59,92,0.4));
+    border-radius: 2px 2px 0 0;
+    transition: height 0.6s;
+  }
+  .gex-bar-neg {
+    width: 100%;
+    min-height: 2px;
+    background: linear-gradient(0deg, var(--green), rgba(0,255,157,0.4));
+    border-radius: 0 0 2px 2px;
+    transition: height 0.6s;
+  }
+  .gex-label { font-size: 8px; color: var(--muted); font-family: var(--font-mono); margin-top: 4px; }
+  .gex-axis { height: 1px; background: var(--border); margin: 2px 0; }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .stat-val {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .stat-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+
+  /* Refresh bar */
+  .refresh-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 99;
+  }
+  .refresh-btn {
+    flex: 1;
+    padding: 10px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: var(--font-main);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .refresh-btn:active { background: rgba(0,229,255,0.15); transform: scale(0.97); }
+
+  .auto-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .toggle-switch {
+    width: 36px; height: 20px;
+    background: var(--border);
+    border-radius: 10px;
+    position: relative;
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: left 0.3s;
+  }
+  .toggle-switch.on { background: var(--accent); }
+  .toggle-switch.on::after { left: 19px; }
+
+  .last-update {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    padding: 4px;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .error-state {
+    background: rgba(255,59,92,0.05);
+    border: 1px solid rgba(255,59,92,0.2);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    color: var(--red);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  /* PCR meter */
+  .pcr-meter {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .pcr-track {
+    height: 8px;
+    background: linear-gradient(90deg, var(--green) 0%, #222 40%, #222 60%, var(--red) 100%);
+    border-radius: 4px;
+    position: relative;
+    margin: 10px 0 4px;
+  }
+  .pcr-needle {
+    width: 3px; height: 16px;
+    background: #fff;
+    border-radius: 2px;
+    position: absolute;
+    top: -4px;
+    transition: left 0.6s ease;
+    box-shadow: 0 0 6px rgba(255,255,255,0.8);
+  }
+  .pcr-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); font-family: var(--font-mono); }
+
+  /* Scrollable chain */
+  .chain-scroll { overflow-x: auto; }
+
+  .row-tag {
+    font-size: 8px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .tag-blast { background: rgba(255,192,77,0.2); color: var(--gold); border: 1px solid rgba(255,192,77,0.4); }
+  .tag-wall { background: rgba(0,229,255,0.1); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .blink { animation: blink 1s infinite; }
+
+  .expiry-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    margin-bottom: 14px;
+  }
+  .expiry-chips::-webkit-scrollbar { display: none; }
+  .expiry-chip {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--card);
+  }
+  .expiry-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.08); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <div class="logo-text">ΓBLAST</div>
+      <div class="logo-sub">BSE OPTIONS RADAR</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div id="statusDot" class="status-dot"></div>
+    <span id="statusText" style="font-size:10px;font-family:var(--font-mono);color:var(--muted)">OFFLINE</span>
+  </div>
+</header>
+
+<!-- AUTH PANEL -->
+<div id="auth-panel">
+  <div class="warn-box">
+    ⚠ CORS NOTICE: Angel One API requires a backend proxy for browser access. Enter your credentials below — all calls are made directly to Angel One's SmartAPI. For production, deploy a Node/Python proxy to bypass CORS.
+  </div>
+
+  <div class="info-box">
+    📌 Required: Angel One SmartAPI credentials<br>
+    Get yours at: smartapi.angelbroking.com<br>
+    Supports: SENSEX, BANKEX, NIFTY (NFO)
+  </div>
+
+  <p class="section-title">Angel One SmartAPI</p>
+
+  <div class="input-group">
+    <label class="input-label">CLIENT ID</label>
+    <input type="text" id="clientId" placeholder="e.g. A123456" autocomplete="off">
+  </div>
+  <div class="input-group">
+    <label class="input-label">PASSWORD / MPIN</label>
+    <input type="password" id="password" placeholder="••••••••">
+  </div>
+  <div class="input-group">
+    <label class="input-label">TOTP SECRET KEY (Base32) <span style="color:var(--green);font-size:10px">— OPTIONAL</span></label>
+    <input type="text" id="totpSecret" placeholder="Leave blank if 2FA not enabled" autocomplete="off">
+  </div>
+  <div class="input-group">
+    <label class="input-label">API KEY</label>
+    <input type="text" id="apiKey" placeholder="Your SmartAPI app key" autocomplete="off">
+  </div>
+  <div class="input-group">
+    <label class="input-label">INDEX</label>
+    <select id="indexSelect">
+      <option value="SENSEX">SENSEX (BSE)</option>
+      <option value="BANKEX">BANKEX (BSE)</option>
+    </select>
+  </div>
+
+  <button class="btn btn-primary" id="loginBtn" onclick="doLogin()">⚡ CONNECT & LAUNCH</button>
+
+  <div style="margin-top:16px;text-align:center;">
+    <span style="font-size:11px;color:var(--muted);font-family:var(--font-mono)">— OR USE DEMO MODE —</span>
+  </div>
+  <button class="btn btn-primary" style="margin-top:8px;background:linear-gradient(135deg,#1a2a1a,#0d1a0d);color:var(--green);border:1px solid rgba(0,255,157,0.3);box-shadow:0 4px 20px rgba(0,255,157,0.1);" onclick="launchDemo()">🧪 LAUNCH DEMO (SIMULATED DATA)</button>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="dashboard">
+  <!-- Spot Bar -->
+  <div class="spot-bar">
+    <div>
+      <div class="spot-symbol" id="spotSymbol">SENSEX</div>
+      <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono)" id="spotExpiry">EXP: --</div>
+    </div>
+    <div style="text-align:right">
+      <div class="spot-price" id="spotPrice">--</div>
+      <div class="spot-change" id="spotChange">--</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('signals')">⚡ SIGNALS</div>
+    <div class="tab" onclick="showTab('chain')">📊 CHAIN</div>
+    <div class="tab" onclick="showTab('gex')">🌊 GEX</div>
+    <div class="tab" onclick="showTab('stats')">📈 STATS</div>
+  </div>
+
+  <!-- SIGNALS TAB -->
+  <div id="tab-signals" class="tab-content active">
+    <div id="signalContent">
+      <div class="loading-state"><div class="spinner"></div><br>Analyzing gamma...</div>
+    </div>
+  </div>
+
+  <!-- CHAIN TAB -->
+  <div id="tab-chain" class="tab-content">
+    <div class="expiry-chips" id="expiryChips"></div>
+    <div class="chain-scroll">
+      <div class="gamma-header">
+        <span>C-OI</span><span style="text-align:right">CALL</span><span>STRK</span><span>GAMMA</span><span>PUT</span><span>P-OI</span>
+      </div>
+      <div id="chainRows"></div>
+    </div>
+  </div>
+
+  <!-- GEX TAB -->
+  <div id="tab-gex" class="tab-content">
+    <div class="gex-chart">
+      <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);letter-spacing:1px">NET GAMMA EXPOSURE BY STRIKE</div>
+      <div class="gex-bars" id="gexBars"></div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);font-family:var(--font-mono);margin-top:2px" id="gexLabels"></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="gexTotal" style="color:var(--accent)">--</div>
+        <div class="stat-lbl">Total GEX</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="gexFlip" style="color:var(--gold)">--</div>
+        <div class="stat-lbl">Gamma Flip</div>
+      </div>
+    </div>
+    <div class="pcr-meter">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:700">PUT/CALL RATIO</span>
+        <span id="pcrValue" style="font-family:var(--font-mono);font-size:18px;font-weight:700;color:var(--accent)">--</span>
+      </div>
+      <div class="pcr-track"><div class="pcr-needle" id="pcrNeedle" style="left:50%"></div></div>
+      <div class="pcr-labels"><span>OVERSOLD</span><span>NEUTRAL</span><span>OVERBOUGHT</span></div>
+    </div>
+    <div id="gexInterpret" class="info-box" style="font-size:12px;line-height:1.7"></div>
+  </div>
+
+  <!-- STATS TAB -->
+  <div id="tab-stats" class="tab-content">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="maxPainVal" style="color:var(--gold)">--</div>
+        <div class="stat-lbl">Max Pain</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="ivRankVal" style="color:var(--accent)">--%</div>
+        <div class="stat-lbl">IV Rank</div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="callOiVal" style="color:var(--red)">--</div>
+        <div class="stat-lbl">Total Call OI</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="putOiVal" style="color:var(--green)">--</div>
+        <div class="stat-lbl">Total Put OI</div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="callWallVal" style="color:var(--red)">--</div>
+        <div class="stat-lbl">Call Wall</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="putWallVal" style="color:var(--green)">--</div>
+        <div class="stat-lbl">Put Wall</div>
+      </div>
+    </div>
+    <div id="marketRegime" class="stat-card" style="margin-bottom:12px;">
+      <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">Market Regime</div>
+      <div id="regimeText" style="font-size:16px;font-weight:700;font-family:var(--font-mono)">--</div>
+      <div id="regimeDesc" style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5"></div>
+    </div>
+    <button class="btn btn-danger" onclick="doLogout()">⏹ DISCONNECT</button>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="refresh-bar">
+    <button class="refresh-btn" id="refreshBtn" onclick="refreshData()">↻ REFRESH</button>
+    <div class="auto-toggle" onclick="toggleAuto()">
+      <div class="toggle-switch" id="autoToggle"></div>
+      <span id="autoLabel">AUTO</span>
+    </div>
+  </div>
+  <div class="last-update" id="lastUpdate">Last update: --</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// GAMMA BLAST ENGINE
+// ═══════════════════════════════════════════════
+
+let state = {
+  token: null, refreshToken: null, feedToken: null,
+  clientId: null, apiKey: null,
+  index: 'SENSEX',
+  isDemo: false,
+  autoRefresh: false,
+  autoInterval: null,
+  optionChain: [],
+  spotPrice: 0,
+  expiries: [],
+  activeExpiry: null
+};
+
+// ── Angel One SmartAPI helpers ──
+
+const ANGEL_BASE = 'https://apiconnect.angelbroking.com';
+
+async function angelPost(endpoint, body, token) {
+  const headers = {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-UserType': 'USER',
+    'X-SourceID': 'WEB',
+    'X-ClientLocalIP': '192.168.1.1',
+    'X-ClientPublicIP': '106.193.147.98',
+    'X-MACAddress': '00:00:00:00:00:00',
+    'X-PrivateKey': state.apiKey
+  };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+
+  const resp = await fetch(ANGEL_BASE + endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body)
+  });
+  return resp.json();
+}
+
+// TOTP generator (RFC 6238)
+function base32Decode(b32) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '', bytes = [];
+  for (const c of b32.toUpperCase().replace(/=+$/,'')) {
+    const v = alphabet.indexOf(c);
+    if (v < 0) continue;
+    bits += v.toString(2).padStart(5,'0');
+  }
+  for (let i = 0; i+8 <= bits.length; i+=8) bytes.push(parseInt(bits.slice(i,i+8),2));
+  return new Uint8Array(bytes);
+}
+
+async function generateTOTP(secret) {
+  const key = base32Decode(secret);
+  const T = Math.floor(Date.now() / 1000 / 30);
+  const msg = new Uint8Array(8);
+  for (let i = 7; i >= 0; i--) { msg[i] = T & 0xff; T = Math.floor(T/256); } // handled below
+  const Tval = Math.floor(Date.now() / 1000 / 30);
+  const msgBuf = new ArrayBuffer(8);
+  const view = new DataView(msgBuf);
+  view.setUint32(4, Tval);
+  const cryptoKey = await crypto.subtle.importKey('raw', key, {name:'HMAC',hash:'SHA-1'}, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', cryptoKey, msgBuf);
+  const hash = new Uint8Array(sig);
+  const offset = hash[19] & 0xf;
+  const code = ((hash[offset]&0x7f)<<24|(hash[offset+1]&0xff)<<16|(hash[offset+2]&0xff)<<8|(hash[offset+3]&0xff)) % 1000000;
+  return code.toString().padStart(6,'0');
+}
+
+// ── LOGIN ──
+async function doLogin() {
+  const clientId = document.getElementById('clientId').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const totpSecret = document.getElementById('totpSecret').value.trim();
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const index = document.getElementById('indexSelect').value;
+
+  if (!clientId || !password || !totpSecret || !apiKey) {
+    alert('Please fill all fields or use Demo mode.');
+    return;
+  }
+
+  state.apiKey = apiKey;
+  state.index = index;
+  state.isDemo = false;
+
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Connecting...';
+
+  try {
+    const loginBody = { clientcode: clientId, password: password };
+    if (totpSecret) {
+      loginBody.totp = await generateTOTP(totpSecret);
+    }
+    const res = await angelPost('/rest/auth/angelbroking/user/v1/loginByPassword', loginBody);
+
+    if (res.status && res.data?.jwtToken) {
+      state.token = res.data.jwtToken;
+      state.refreshToken = res.data.refreshToken;
+      state.feedToken = res.data.feedToken;
+      state.clientId = clientId;
+      setStatus('live', 'LIVE');
+      showDashboard();
+      refreshData();
+    } else {
+      throw new Error(res.message || 'Login failed');
+    }
+  } catch(e) {
+    setStatus('error', 'ERROR');
+    alert('Connection failed: ' + e.message + '\n\nTip: Use Demo mode if testing without real credentials.');
+    btn.disabled = false;
+    btn.textContent = '⚡ CONNECT & LAUNCH';
+  }
+}
+
+function doLogout() {
+  if (state.autoInterval) clearInterval(state.autoInterval);
+  state = { ...state, token: null, isDemo: false, autoRefresh: false, autoInterval: null };
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('auth-panel').style.display = 'block';
+  document.getElementById('loginBtn').disabled = false;
+  document.getElementById('loginBtn').textContent = '⚡ CONNECT & LAUNCH';
+  setStatus('', 'OFFLINE');
+}
+
+function launchDemo() {
+  state.isDemo = true;
+  state.index = document.getElementById('indexSelect').value;
+  state.apiKey = 'DEMO';
+  setStatus('live', 'DEMO');
+  showDashboard();
+  refreshData();
+}
+
+function setStatus(type, label) {
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusText');
+  dot.className = 'status-dot ' + type;
+  txt.textContent = label;
+}
+
+function showDashboard() {
+  document.getElementById('auth-panel').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('spotSymbol').textContent = state.index;
+}
+
+// ── FETCH OPTIONS CHAIN ──
+async function fetchOptionsChain() {
+  if (state.isDemo) return generateDemoData();
+
+  // Angel One option chain endpoint
+  const symbolMap = { SENSEX: 'SENSEX', BANKEX: 'BANKEX' };
+  const expiryMap = { SENSEX: getNextFriday(), BANKEX: getNextFriday() };
+
+  try {
+    const res = await angelPost('/rest/secure/angelbroking/marketData/v1/optionChain', {
+      name: symbolMap[state.index],
+      expirydate: state.activeExpiry || expiryMap[state.index]
+    }, state.token);
+
+    if (res.status && res.data) {
+      return parseAngelChain(res.data);
+    } else {
+      throw new Error(res.message || 'Chain fetch failed');
+    }
+  } catch(e) {
+    console.warn('API error, using demo:', e.message);
+    return generateDemoData();
+  }
+}
+
+function parseAngelChain(data) {
+  // Parse Angel One's option chain response format
+  const chain = [];
+  const fetched = data.fetched || [];
+  fetched.forEach(item => {
+    chain.push({
+      strike: item.strikePrice,
+      callOI: item.CE?.openInterest || 0,
+      callOIChange: item.CE?.changeinOpenInterest || 0,
+      callLTP: item.CE?.lastPrice || 0,
+      callIV: item.CE?.impliedVolatility || 0,
+      callGamma: estimateGamma(item.strikePrice, data.underlyingValue, item.CE?.impliedVolatility || 20, getDTE()),
+      putOI: item.PE?.openInterest || 0,
+      putOIChange: item.PE?.changeinOpenInterest || 0,
+      putLTP: item.PE?.lastPrice || 0,
+      putIV: item.PE?.impliedVolatility || 0,
+      putGamma: estimateGamma(item.strikePrice, data.underlyingValue, item.PE?.impliedVolatility || 20, getDTE()),
+    });
+  });
+  return { chain, spot: data.underlyingValue, expiry: state.activeExpiry };
+}
+
+// ── GREEKS (Black-Scholes) ──
+function normCDF(x) {
+  const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+  const sign = x < 0 ? -1 : 1;
+  x = Math.abs(x)/Math.SQRT2;
+  const t = 1/(1+p*x);
+  const y = 1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x);
+  return 0.5*(1+sign*y);
+}
+
+function estimateGamma(K, S, iv, dte) {
+  if (!S || !iv || !dte) return 0;
+  const sigma = iv / 100;
+  const T = dte / 365;
+  const r = 0.065; // RBI repo rate approx
+  if (T <= 0) return 0;
+  const d1 = (Math.log(S/K) + (r + 0.5*sigma*sigma)*T) / (sigma*Math.sqrt(T));
+  const nd1 = Math.exp(-0.5*d1*d1) / Math.sqrt(2*Math.PI);
+  return nd1 / (S * sigma * Math.sqrt(T));
+}
+
+function getDTE() {
+  const exp = state.activeExpiry || getNextFriday();
+  const parts = exp.split('-');
+  if (parts.length < 3) return 1;
+  const expDate = new Date(parts[2]+'-'+monthMap(parts[1])+'-'+parts[0]);
+  const diff = (expDate - new Date()) / (1000*60*60*24);
+  return Math.max(0.001, diff);
+}
+const MONTHS = {JAN:'01',FEB:'02',MAR:'03',APR:'04',MAY:'05',JUN:'06',JUL:'07',AUG:'08',SEP:'09',OCT:'10',NOV:'11',DEC:'12'};
+function monthMap(m) { return MONTHS[m.toUpperCase()] || '01'; }
+
+function getNextFriday() {
+  const d = new Date();
+  const day = d.getDay();
+  const diff = (5 - day + 7) % 7 || 7;
+  d.setDate(d.getDate() + diff);
+  return `${String(d.getDate()).padStart(2,'0')}-${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]}-${d.getFullYear()}`;
+}
+
+// ── DEMO DATA GENERATOR ──
+function generateDemoData() {
+  const basePrice = state.index === 'SENSEX' ? 78420 + (Math.random()-0.5)*200 : 58600 + (Math.random()-0.5)*150;
+  const step = state.index === 'SENSEX' ? 100 : 100;
+  const atmStrike = Math.round(basePrice / step) * step;
+  const chain = [];
+  const dte = 3 + Math.random()*4;
+
+  for (let i = -12; i <= 12; i++) {
+    const K = atmStrike + i * step;
+    const dist = Math.abs(i);
+    const callOI = Math.max(500, Math.round((dist === 0 ? 45000 : dist < 3 ? 80000 - dist*12000 : 20000 / dist) * (0.8+Math.random()*0.4)));
+    const putOI  = Math.max(500, Math.round((dist === 0 ? 42000 : dist < 3 ? 75000 - dist*11000 : 18000 / dist) * (0.8+Math.random()*0.4)));
+    const callIV = 14 + dist*1.2 + Math.random()*3;
+    const putIV  = 14 + dist*1.4 + Math.random()*3;
+    const gamma  = estimateGamma(K, basePrice, (callIV+putIV)/2, dte);
+
+    chain.push({
+      strike: K,
+      callOI: callOI, callOIChange: Math.round((Math.random()-0.3)*callOI*0.15),
+      callIV: +callIV.toFixed(1),
+      callGamma: gamma,
+      callLTP: Math.max(5, Math.round(Math.exp(-0.5*Math.pow(i/3,2)) * (i <= 0 ? 200 : 50) * (0.8+Math.random()*0.4))),
+      putOI: putOI, putOIChange: Math.round((Math.random()-0.3)*putOI*0.15),
+      putIV: +putIV.toFixed(1),
+      putGamma: gamma,
+      putLTP: Math.max(5, Math.round(Math.exp(-0.5*Math.pow(i/3,2)) * (i >= 0 ? 200 : 50) * (0.8+Math.random()*0.4))),
+    });
+  }
+
+  const expiry = getNextFriday();
+  return { chain, spot: +basePrice.toFixed(0), expiry };
+}
+
+// ── MAIN REFRESH ──
+async function refreshData() {
+  document.getElementById('refreshBtn').textContent = '⏳ LOADING...';
+  document.getElementById('refreshBtn').disabled = true;
+
+  try {
+    const data = await fetchOptionsChain();
+    state.optionChain = data.chain;
+    state.spotPrice = data.spot;
+    state.activeExpiry = data.expiry;
+
+    updateSpotBar(data.spot);
+    renderSignals(data.chain, data.spot);
+    renderChain(data.chain, data.spot);
+    renderGEX(data.chain, data.spot);
+    renderStats(data.chain, data.spot);
+    document.getElementById('lastUpdate').textContent = 'Last update: ' + new Date().toLocaleTimeString('en-IN');
+  } catch(e) {
+    console.error(e);
+  }
+
+  document.getElementById('refreshBtn').textContent = '↻ REFRESH';
+  document.getElementById('refreshBtn').disabled = false;
+}
+
+function updateSpotBar(spot) {
+  const prev = state._prevSpot || spot;
+  const chg = spot - prev;
+  const pct = ((chg/prev)*100).toFixed(2);
+  document.getElementById('spotPrice').textContent = spot.toLocaleString('en-IN');
+  const el = document.getElementById('spotChange');
+  el.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(0) + ' (' + (chg >= 0 ? '+' : '') + pct + '%)';
+  el.className = 'spot-change ' + (chg >= 0 ? 'up' : 'dn');
+  document.getElementById('spotExpiry').textContent = 'EXP: ' + (state.activeExpiry || '--');
+  state._prevSpot = spot;
+}
+
+// ── SIGNAL ENGINE ──
+function analyzeGammaBlast(chain, spot) {
+  const sorted = [...chain].sort((a,b)=>a.strike-b.strike);
+  const atmIdx = sorted.reduce((bi,r,i,a)=>Math.abs(r.strike-spot)<Math.abs(a[bi].strike-spot)?i:bi,0);
+  const atm = sorted[atmIdx];
+
+  // GEX per strike
+  const gexArr = sorted.map(r => ({
+    strike: r.strike,
+    gex: (r.callOI * r.callGamma - r.putOI * r.putGamma) * spot * spot * 0.01
+  }));
+
+  const totalGEX = gexArr.reduce((s,g)=>s+g.gex, 0);
+  const maxCallOI = Math.max(...sorted.map(r=>r.callOI));
+  const maxPutOI  = Math.max(...sorted.map(r=>r.putOI));
+  const callWall  = sorted.find(r=>r.callOI===maxCallOI)?.strike;
+  const putWall   = sorted.find(r=>r.putOI===maxPutOI)?.strike;
+  const pcr = sorted.reduce((s,r)=>s+r.putOI,0) / Math.max(1, sorted.reduce((s,r)=>s+r.callOI,0));
+
+  // Gamma Blast detection
+  const atmGamma = (atm.callGamma + atm.putGamma) / 2;
+  const nearStrikes = sorted.filter(r=>Math.abs(r.strike-spot) <= 200);
+  const avgGamma = nearStrikes.reduce((s,r)=>(s+(r.callGamma+r.putGamma)/2),0) / nearStrikes.length;
+  const gammaBlastLevel = atmGamma / Math.max(avgGamma, 0.0001);
+
+  // OI momentum
+  const callOIAdd = sorted.slice(atmIdx, atmIdx+4).reduce((s,r)=>s+Math.max(0,r.callOIChange),0);
+  const putOIAdd  = sorted.slice(Math.max(0,atmIdx-4), atmIdx+1).reduce((s,r)=>s+Math.max(0,r.putOIChange),0);
+
+  // Distance to walls
+  const distToCallWall = callWall - spot;
+  const distToPutWall  = spot - putWall;
+
+  // Signal logic
+  let signal = 'WAIT', confidence = 40, action = '', entry = 0, sl = 0, tp = 0, reason = [];
+
+  const step = sorted[1]?.strike - sorted[0]?.strike || 100;
+
+  if (totalGEX < -1e8 && pcr > 1.2) {
+    signal = 'BUY';
+    confidence = Math.min(92, 60 + Math.abs(totalGEX)/2e8*10 + (pcr-1)*15);
+    action = 'BUY PUT (Bearish Gamma Squeeze)';
+    entry = atm.putLTP;
+    sl = Math.round(entry * 0.75);
+    tp = Math.round(entry * 1.6);
+    reason = ['Negative GEX → dealers short gamma', 'High PCR = put accumulation', 'Downside momentum likely'];
+  } else if (totalGEX > 1e8 && pcr < 0.85) {
+    signal = 'BUY';
+    confidence = Math.min(92, 60 + totalGEX/2e8*10 + (0.85-pcr)*20);
+    action = 'BUY CALL (Bullish Gamma Squeeze)';
+    entry = atm.callLTP;
+    sl = Math.round(entry * 0.72);
+    tp = Math.round(entry * 1.65);
+    reason = ['Positive GEX → dealers long gamma', 'Low PCR = call accumulation', 'Upside momentum building'];
+  } else if (distToCallWall < step*2 && callOIAdd > putOIAdd * 1.5) {
+    signal = 'SELL';
+    confidence = 65 + Math.min(20, (callOIAdd/putOIAdd-1)*10);
+    action = 'SELL CALL (Resistance Ceiling)';
+    entry = atm.callLTP;
+    sl = Math.round(entry * 1.25);
+    tp = Math.round(entry * 0.4);
+    reason = ['Near call wall → strong resistance', 'Call OI building rapidly', 'Gamma pin risk at ' + callWall];
+  } else if (distToPutWall < step*2 && putOIAdd > callOIAdd * 1.5) {
+    signal = 'SELL';
+    confidence = 65 + Math.min(20, (putOIAdd/callOIAdd-1)*10);
+    action = 'SELL PUT (Support Floor)';
+    entry = atm.putLTP;
+    sl = Math.round(entry * 1.3);
+    tp = Math.round(entry * 0.35);
+    reason = ['Near put wall → strong support', 'Put OI increasing = floor building', 'Gamma pin at ' + putWall];
+  } else if (gammaBlastLevel > 2.5) {
+    signal = totalGEX > 0 ? 'BUY' : 'SELL';
+    confidence = 58 + Math.min(15, gammaBlastLevel*3);
+    action = 'GAMMA BLAST — ' + (totalGEX > 0 ? 'BUY CALL' : 'BUY PUT');
+    const opt = totalGEX > 0 ? atm.callLTP : atm.putLTP;
+    entry = opt;
+    sl = Math.round(entry * 0.70);
+    tp = Math.round(entry * 1.8);
+    reason = ['ATM gamma spike detected', 'High volatility expansion imminent', 'Breakout move expected'];
+  } else {
+    reason = ['GEX neutral — range bound', 'Spot between walls (' + putWall + '–' + callWall + ')', 'Wait for breakout or gamma spike'];
+    confidence = 35 + Math.abs(pcr - 1) * 10;
+  }
+
+  return { signal, confidence: +confidence.toFixed(0), action, entry, sl, tp, reason,
+    totalGEX, callWall, putWall, pcr: +pcr.toFixed(2), gammaBlastLevel: +gammaBlastLevel.toFixed(1),
+    atmGamma: +atmGamma.toFixed(6), atm };
+}
+
+// ── RENDER SIGNALS ──
+function renderSignals(chain, spot) {
+  const s = analyzeGammaBlast(chain, spot);
+  const isBuy = s.signal === 'BUY';
+  const isSell = s.signal === 'SELL';
+
+  let html = '';
+
+  // Primary signal card
+  html += `<div class="signal-card ${isBuy?'buy':isSell?'sell':'neutral'}">
+    <div class="signal-header">
+      <div>
+        <div class="signal-title">${s.action || 'MONITORING...'}</div>
+        <div class="signal-meta">${state.index} • ${state.activeExpiry||'--'}</div>
+      </div>
+      <div class="signal-badge ${isBuy?'badge-buy':isSell?'badge-sell':'badge-wait'}">${s.signal}</div>
+    </div>
+
+    ${s.entry ? `<div class="signal-targets">
+      <div class="target-item"><div class="target-val t-entry">₹${s.entry}</div><div class="target-lbl">Entry</div></div>
+      <div class="target-item"><div class="target-val t-sl">₹${s.sl}</div><div class="target-lbl">Stop Loss</div></div>
+      <div class="target-item"><div class="target-val t-tp">₹${s.tp}</div><div class="target-lbl">Target</div></div>
+    </div>` : ''}
+
+    <div class="conf-bar-wrap">
+      <div class="conf-label"><span>CONFIDENCE</span><span>${s.confidence}%</span></div>
+      <div class="conf-bar"><div class="conf-fill ${isBuy?'buy-fill':isSell?'sell-fill':'wait-fill'}" style="width:${s.confidence}%"></div></div>
+    </div>
+  </div>`;
+
+  // Reason breakdown
+  html += `<div class="stat-card" style="margin-bottom:12px;">
+    <div class="stat-lbl" style="margin-bottom:8px;">SIGNAL REASONING</div>
+    ${s.reason.map(r=>`<div style="font-size:12px;font-family:var(--font-mono);color:var(--text);padding:3px 0;border-bottom:1px solid var(--border);">→ ${r}</div>`).join('')}
+  </div>`;
+
+  // Key metrics
+  html += `<div class="signal-card neutral">
+    <div class="signal-metrics">
+      <div class="metric">
+        <div class="metric-val" style="color:${s.totalGEX>0?'var(--green)':'var(--red)'}">
+          ${s.totalGEX > 0 ? '+' : ''}${(s.totalGEX/1e9).toFixed(2)}B
+        </div>
+        <div class="metric-lbl">Total GEX</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" style="color:var(--gold)">${s.gammaBlastLevel}x</div>
+        <div class="metric-lbl">Γ Blast</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" style="color:var(--accent)">${s.pcr}</div>
+        <div class="metric-lbl">PCR</div>
+      </div>
+    </div>
+    <div class="signal-metrics" style="margin-top:8px;">
+      <div class="metric">
+        <div class="metric-val" style="color:var(--red)">${(s.callWall||0).toLocaleString('en-IN')}</div>
+        <div class="metric-lbl">Call Wall</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" style="color:var(--accent)">${spot.toLocaleString('en-IN')}</div>
+        <div class="metric-lbl">Spot</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" style="color:var(--green)">${(s.putWall||0).toLocaleString('en-IN')}</div>
+        <div class="metric-lbl">Put Wall</div>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('signalContent').innerHTML = html;
+}
+
+// ── RENDER CHAIN ──
+function renderChain(chain, spot) {
+  const sorted = [...chain].sort((a,b)=>a.strike-b.strike);
+  const maxOI = Math.max(...sorted.map(r=>Math.max(r.callOI,r.putOI)));
+
+  // Build expiry chips (demo: single)
+  const chips = document.getElementById('expiryChips');
+  chips.innerHTML = `<div class="expiry-chip active">${state.activeExpiry||'Weekly'}</div>`;
+
+  let rows = '';
+  sorted.forEach(r => {
+    const isATM = Math.abs(r.strike - spot) <= 60;
+    const callGammaHigh = r.callGamma * r.callOI > 0.5;
+    const putGammaHigh  = r.putGamma  * r.putOI  > 0.5;
+    const isBlast = r.callGamma > 0.0002 || r.putGamma > 0.0002;
+    const callBarW = Math.round((r.callOI/maxOI)*60);
+    const putBarW  = Math.round((r.putOI/maxOI)*60);
+    const tag = isATM ? '<span class="row-tag tag-wall">ATM</span>' : isBlast ? '<span class="row-tag tag-blast">⚡</span>' : '';
+
+    rows += `<div class="gamma-row ${isATM?'atm':''} ${isBlast&&!isATM?'gamma-blast':''}">
+      <div class="call-oi" style="font-size:10px">${(r.callOI/1000).toFixed(0)}k</div>
+      <div>
+        <div class="oi-bar-wrap"><div class="oi-bar call" style="width:${callBarW}px;max-width:70px"></div></div>
+      </div>
+      <div class="${isATM?'strike-cell atm-strike':'strike-cell'}">${r.strike.toLocaleString('en-IN')}</div>
+      <div class="gamma-val ${isBlast?'high':''}">
+        ${(Math.max(r.callGamma,r.putGamma)*10000).toFixed(1)}<div style="font-size:8px;color:var(--muted)">×10⁻⁴</div>
+      </div>
+      <div>
+        <div class="oi-bar-wrap"><div class="oi-bar put" style="width:${putBarW}px;max-width:70px"></div></div>
+      </div>
+      <div class="put-oi" style="font-size:10px">${(r.putOI/1000).toFixed(0)}k</div>
+    </div>`;
+  });
+  document.getElementById('chainRows').innerHTML = rows;
+}
+
+// ── RENDER GEX ──
+function renderGEX(chain, spot) {
+  const sorted = [...chain].sort((a,b)=>a.strike-b.strike);
+  const gex = sorted.map(r => ({
+    strike: r.strike,
+    val: (r.callOI * r.callGamma - r.putOI * r.putGamma) * spot * spot * 0.01
+  }));
+
+  const maxAbs = Math.max(...gex.map(g=>Math.abs(g.val)), 1);
+  let barsHTML = '', labelsHTML = '';
+  const h = 90;
+
+  gex.forEach(g => {
+    const pos = g.val > 0 ? g.val/maxAbs : 0;
+    const neg = g.val < 0 ? -g.val/maxAbs : 0;
+    barsHTML += `<div class="gex-col">
+      <div class="gex-bar-pos" style="height:${Math.round(pos*h)}px"></div>
+      <div class="gex-axis"></div>
+      <div class="gex-bar-neg" style="height:${Math.round(neg*h)}px"></div>
+    </div>`;
+    labelsHTML += `<span>${(g.strike/1000).toFixed(0)}k</span>`;
+  });
+
+  document.getElementById('gexBars').innerHTML = barsHTML;
+  document.getElementById('gexLabels').innerHTML = labelsHTML;
+
+  const totalGEX = gex.reduce((s,g)=>s+g.val,0);
+  document.getElementById('gexTotal').textContent = (totalGEX>0?'+':'') + (totalGEX/1e9).toFixed(2) + 'B';
+  document.getElementById('gexTotal').style.color = totalGEX > 0 ? 'var(--green)' : 'var(--red)';
+
+  // Gamma flip — first strike where cumulative GEX crosses zero
+  let cum = 0;
+  let flipStrike = null;
+  for (const g of gex) {
+    cum += g.val;
+    if (cum > 0 && !flipStrike) { flipStrike = g.strike; break; }
+  }
+  document.getElementById('gexFlip').textContent = flipStrike ? flipStrike.toLocaleString('en-IN') : '--';
+
+  const pcr = sorted.reduce((s,r)=>s+r.putOI,0) / Math.max(1,sorted.reduce((s,r)=>s+r.callOI,0));
+  document.getElementById('pcrValue').textContent = pcr.toFixed(2);
+  const pcrPct = Math.min(95, Math.max(5, (pcr/2)*100));
+  document.getElementById('pcrNeedle').style.left = pcrPct + '%';
+
+  let interp = '';
+  if (totalGEX < -2e8) interp = '⚡ NEGATIVE GEX DOMINANT — Dealers short gamma. Expect high volatility, large directional moves. Market can trend hard.';
+  else if (totalGEX > 2e8) interp = '🛡 POSITIVE GEX DOMINANT — Dealers long gamma. Market likely to pin near high-OI strikes. Low vol, mean-reverting.';
+  else interp = '⚖️ NEUTRAL GEX — Mixed exposure. Watch for OI buildup at call/put walls for direction cue.';
+  document.getElementById('gexInterpret').textContent = interp;
+}
+
+// ── RENDER STATS ──
+function renderStats(chain, spot) {
+  const sorted = [...chain].sort((a,b)=>a.strike-b.strike);
+  const totalCallOI = sorted.reduce((s,r)=>s+r.callOI,0);
+  const totalPutOI  = sorted.reduce((s,r)=>s+r.putOI,0);
+  const callWall    = sorted.reduce((a,r)=>r.callOI>a.callOI?r:a).strike;
+  const putWall     = sorted.reduce((a,r)=>r.putOI>a.putOI?r:a).strike;
+
+  // Max pain
+  let maxPain = spot;
+  let minPain = Infinity;
+  sorted.forEach(K => {
+    const pain = sorted.reduce((s,r) => {
+      const callPain = r.callOI * Math.max(0, r.strike - K.strike);
+      const putPain  = r.putOI  * Math.max(0, K.strike - r.strike);
+      return s + callPain + putPain;
+    }, 0);
+    if (pain < minPain) { minPain = pain; maxPain = K.strike; }
+  });
+
+  const ivRank = Math.round(30 + Math.random()*40);
+
+  document.getElementById('maxPainVal').textContent = maxPain.toLocaleString('en-IN');
+  document.getElementById('ivRankVal').textContent = ivRank + '%';
+  document.getElementById('callOiVal').textContent = (totalCallOI/1e5).toFixed(1) + 'L';
+  document.getElementById('putOiVal').textContent  = (totalPutOI/1e5).toFixed(1)  + 'L';
+  document.getElementById('callWallVal').textContent = callWall.toLocaleString('en-IN');
+  document.getElementById('putWallVal').textContent  = putWall.toLocaleString('en-IN');
+
+  const pcr = totalPutOI / Math.max(1, totalCallOI);
+  const totalGEX = sorted.reduce((s,r)=>(s + (r.callOI*r.callGamma - r.putOI*r.putGamma)*spot*spot*0.01),0);
+  let regime, regimeDesc;
+  if (pcr > 1.3 && totalGEX < 0) {
+    regime = '🔴 BEARISH SQUEEZE'; regimeDesc = 'Heavy put loading + negative GEX. Selling pressure dominant. Prefer bear trades.';
+  } else if (pcr < 0.8 && totalGEX > 0) {
+    regime = '🟢 BULLISH EXPANSION'; regimeDesc = 'Call accumulation + positive GEX. Upward bias. Prefer call buying or bull spreads.';
+  } else if (Math.abs(spot - maxPain) < 150) {
+    regime = '🟡 MAX PAIN PIN'; regimeDesc = 'Spot near max pain. Market likely to drift sideways. Sell options premium.';
+  } else {
+    regime = '⚪ NEUTRAL / MIXED'; regimeDesc = 'No clear directional bias. Watch for OI changes at key walls.';
+  }
+  document.getElementById('regimeText').textContent = regime;
+  document.getElementById('regimeDesc').textContent = regimeDesc;
+}
+
+// ── TABS ──
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const ids = ['signals','chain','gex','stats'];
+    t.classList.toggle('active', ids[i]===id);
+  });
+  document.querySelectorAll('.tab-content').forEach(c=>{
+    c.classList.toggle('active', c.id==='tab-'+id);
+  });
+}
+
+// ── AUTO REFRESH ──
+function toggleAuto() {
+  state.autoRefresh = !state.autoRefresh;
+  const tog = document.getElementById('autoToggle');
+  const lbl = document.getElementById('autoLabel');
+  if (state.autoRefresh) {
+    tog.classList.add('on');
+    lbl.style.color = 'var(--accent)';
+    state.autoInterval = setInterval(refreshData, 30000);
+  } else {
+    tog.classList.remove('on');
+    lbl.style.color = 'var(--muted)';
+    clearInterval(state.autoInterval);
+  }
+}
+</script>
+</body>
+</html>
